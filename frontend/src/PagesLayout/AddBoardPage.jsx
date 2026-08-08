@@ -32,6 +32,7 @@ import {
 import React, { useEffect, useState } from "react";
 import { Feature } from "../components/Feature";
 import axios from "axios";
+import { API_BASE_URL } from "../config";
 export const AddBoardPage = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [title, setTitle] = useState();
@@ -41,22 +42,18 @@ export const AddBoardPage = () => {
     const [list, setList] = useState();
 
   const getData = async () => {
-    const response = await axios.get(
-      "http://localhost:5000/user/board",
-      {
-        withCredentials: true,
-      }
-    );
+    const response = await axios.get(`${API_BASE_URL}/user/board`, {
+      withCredentials: true,
+    });
     setList(response.data.result);
   };
 
   const addBoard=async ()=>{
     try{
      const data = await axios.post(
-        "http://localhost:5000/user/board",
+        `${API_BASE_URL}/user/board`,
         {
-          title, description 
-         
+          title, description
         },
         { withCredentials: true } //important if want to save cookie in browser
       );

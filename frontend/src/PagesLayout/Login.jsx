@@ -10,6 +10,7 @@ import {
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 
 export const Login = () => {
   const navigate = useNavigate();
@@ -21,15 +22,13 @@ export const Login = () => {
   const handleClick=async()=>{
     try{
     const data = await axios.post(
-        "http://localhost:5000/security/login/",
+        `${API_BASE_URL}/security/login/`,
         {
           email: email,
           password: password,
-         
         },
         { withCredentials: true } //important if want to save cookie in browser
       );
-        console.log(data)
       if(data.data.message==="success"){
        navigate("/AddBoard");
       }

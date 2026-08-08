@@ -10,6 +10,11 @@ import {
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import {
+  API_BASE_URL,
+  CLOUDINARY_UPLOAD_URL,
+  CLOUDINARY_UPLOAD_PRESET,
+} from "../config";
 
 export const SignUp = () => {
   const navigate = useNavigate();
@@ -28,17 +33,14 @@ export const SignUp = () => {
         //uploading image
         const formData = new FormData();
         formData.append("file",avater);
-        formData.append("upload_preset", "tdgzjxy8");
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-        const cloudResp = await axios.post(
-          "https://api.cloudinary.com/v1_1/dloccscas/image/upload",
-          formData
-        );
+        const cloudResp = await axios.post(CLOUDINARY_UPLOAD_URL, formData);
         setAvaterUrl(cloudResp.data.secure_url);        
       }
 
     const data = await axios.post(
-        "http://localhost:5000/security/signup",
+        `${API_BASE_URL}/security/signup`,
         {
           email: email,
           password: password,

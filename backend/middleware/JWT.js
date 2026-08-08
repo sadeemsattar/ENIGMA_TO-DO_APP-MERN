@@ -1,8 +1,15 @@
 const { sign, verify } = require("jsonwebtoken");
 
+// Read at call time (not module load) so dotenv has been configured first.
+const getSecret = () => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not set. See config/config.env.example");
+  }
+  return process.env.JWT_SECRET;
+};
+
 const createToken = (email) => {
-  const accessToken = sign({ email }, "process.env.JWT_SECRET", {});
-  return accessToken;
+  return sign({ email }, getSecret(), {});
 };
 
 const validateToken = (req, res, next) => {
@@ -15,7 +22,7 @@ const validateToken = (req, res, next) => {
   }
 
   try {
-    const validToken = verify(accessToken, "process.env.JWT_SECRET");
+    const validToken = verify(accessToken, getSecret());
     if (validToken) {
       req.email = validToken.email;
       return next();
@@ -23,7 +30,8 @@ const validateToken = (req, res, next) => {
   } catch (err) {
     res
       .status(400)
-      .json({ status: "failed", err, message: "user not authenticated" });
+      .json({ status: "failed", message: "user not authenticated" });
   }
 };
+
 module.exports = { createToken, validateToken };

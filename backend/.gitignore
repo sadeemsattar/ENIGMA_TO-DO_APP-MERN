@@ -1,2 +1,8 @@
+# Dependencies
 /node_modules
+
+# Environment configuration (real values; see config/config.env.example)
 /config/config.env
+
+# Runtime state written by node-localstorage
+/scratch

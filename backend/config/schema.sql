@@ -1,0 +1,60 @@
+-- Database schema for the ENIGMA task management app (Procom 2022).
+-- Run this once against a local MySQL server before starting the backend.
+
+CREATE DATABASE PROCOM;
+USE PROCOM;
+
+-- Registered users. NOTE: passwords are stored in plain text (hackathon-era
+-- code, preserved as-is) — see "Known limitations" in the README.
+CREATE TABLE PRUSER (
+    UID INT AUTO_INCREMENT PRIMARY KEY,
+    EMAIL VARCHAR(255) UNIQUE NOT NULL,
+    UPASSWORD VARCHAR(20) NOT NULL,
+    FNAME VARCHAR(255) NOT NULL,
+    UIMAGE VARCHAR(400) NOT NULL
+);
+
+-- Task boards, owned by a user (referenced by email).
+CREATE TABLE BOARD (
+    BID INT AUTO_INCREMENT PRIMARY KEY,
+    EMAIL VARCHAR(255),
+    TITLE VARCHAR(30) NOT NULL,
+    BDESCRIPTION VARCHAR(100) NOT NULL
+);
+
+-- Membership of users in boards.
+CREATE TABLE MEMBERBOARD (
+    MBID INT AUTO_INCREMENT PRIMARY KEY,
+    MEMAIL VARCHAR(255),
+    BID INT,
+    FOREIGN KEY (BID) REFERENCES BOARD(BID)
+);
+
+-- List columns within a board (e.g. To Do / In Progress / Done).
+CREATE TABLE LISTTYPE (
+    LTID INT AUTO_INCREMENT PRIMARY KEY,
+    BID INT,
+    BLISTTYPE INT NOT NULL, -- 1, 2, 3
+    FOREIGN KEY (BID) REFERENCES BOARD(BID)
+);
+
+-- Cards within a list, assigned to a user.
+CREATE TABLE CARD (
+    CID INT AUTO_INCREMENT PRIMARY KEY,
+    UID INT,
+    TITLE VARCHAR(20) NOT NULL,
+    CDESCRIPTION VARCHAR(255) NOT NULL,
+    LABEL VARCHAR(10) NOT NULL,
+    LISTTYPE INT,
+    FOREIGN KEY (UID) REFERENCES PRUSER(UID),
+    FOREIGN KEY (LISTTYPE) REFERENCES LISTTYPE(LTID)
+);
+
+-- Progress updates from board members.
+CREATE TABLE UTIMESTAMP (
+    TID INT AUTO_INCREMENT PRIMARY KEY,
+    BBID INT,
+    TIMEDATE DATE NOT NULL,
+    UPDATEDESCRIPTION VARCHAR(255) NOT NULL,
+    FOREIGN KEY (BBID) REFERENCES MEMBERBOARD(MBID)
+);
